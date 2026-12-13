@@ -1,0 +1,42 @@
+Options -Indexes
+DirectoryIndex index.html
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+# Never serve raw SQL/backup files even if they end up in the web root
+<FilesMatch "\.(sql|bak|log)$">
+  Require all denied
+</FilesMatch>
+
+# Keep the CRM out of search indexes at the HTTP level too.
+# Product images and the Merchant feed are exempt — Google Merchant must
+# be able to crawl them.
+<IfModule mod_headers.c>
+  SetEnvIf Request_URI "^/uploads/" INDEXABLE=1
+  SetEnvIf Request_URI "^/google-merchant-feed\.xml$" INDEXABLE=1
+  Header set X-Robots-Tag "noindex, nofollow" env=!INDEXABLE
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS (tokens and passwords travel in headers).
+  # X-Forwarded-Proto guard avoids a redirect loop behind a TLS-terminating proxy.
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  RewriteCond %{REQUEST_URI} ^/api/
+  RewriteRule ^ - [L]
+
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # A missing build asset must be a loud 404, not index.html disguised as JS
+  # (causes "Expected a JavaScript module... MIME type text/html").
+  RewriteCond %{REQUEST_URI} \.(js|mjs|css|map|png|jpe?g|webp|svg|ico|woff2?|xml|txt)$
+  RewriteRule ^ - [R=404,L]
+
+  RewriteRule ^ index.html [L]
+</IfModule>

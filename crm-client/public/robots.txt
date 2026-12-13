@@ -1,0 +1,7 @@
+# CRM is an internal tool: keep it out of search engines entirely.
+# Product images and the Merchant feed stay crawlable - Google Merchant
+# rejects products whose images it cannot fetch.
+User-agent: *
+Disallow: /
+Allow: /uploads/
+Allow: /google-merchant-feed.xml

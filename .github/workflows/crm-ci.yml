@@ -1,0 +1,27 @@
+name: CRM CI
+on:
+  push:
+    paths: ['crm-client/**', '.github/workflows/crm-ci.yml']
+  pull_request:
+    paths: ['crm-client/**']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crm-client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crm-client/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: PHP syntax
+        run: for f in public/api/*.php; do php -l "$f"; done
+      - name: PHP API self-checks
+        run: php tests/api.test.php

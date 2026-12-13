@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+dist-ssr/
+
+# Secrets — use config.example.php as a template
+crm-client/public/api/config.php
+# Local migration markers written by bootstrap.php
+crm-client/public/api/.schema-v*
+.env
+*.local
+
+# Logs
+*.log
+
+# Separate repo
+pettypetsite/
+
+# Editor / OS / scratch
+.claude/
+.scratch/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
