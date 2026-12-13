@@ -18,9 +18,7 @@ crm-client/public/api/.schema-v*
 # Separate repo
 pettypetsite/
 
-# Editor / OS / scratch
-.claude/
-.scratch/
+# Editor / OS
 .vscode/
 .idea/
 .DS_Store
