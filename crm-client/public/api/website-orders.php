@@ -372,12 +372,14 @@ function create_order_from_website_order(PDO $pdo, array $websiteOrder, int $cli
 }
 
 if ($method === 'POST') {
-    $retryAfter = rate_limit_retry_after('website-order', 10, 3600);
+    $customer = 'website-order|' . substr(preg_replace('/[^0-9a-fA-F:.]/', '', (string)($_SERVER['HTTP_X_CLIENT_IP'] ?? '')), 0, 45);
+    $retryAfter = max(rate_limit_retry_after($customer, 10, 3600), rate_limit_retry_after('website-order-all', 200, 3600));
     if ($retryAfter > 0) {
         header('Retry-After: ' . $retryAfter);
         json_response(['error' => 'Too many requests. Please try again later.'], 429);
     }
-    rate_limit_register('website-order', 3600);
+    rate_limit_register($customer, 3600);
+    rate_limit_register('website-order-all', 3600);
 
     $data = input_json();
     $payload = website_order_payload($data);
